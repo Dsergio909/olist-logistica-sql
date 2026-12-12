@@ -142,7 +142,7 @@ python scripts/comparar_tablero.py          # 88 numbers: the dashboard PDF vs S
 
 ## Limits
 
-- The data ends in August 2018. September and October 2018 have almost no orders, so the time series go from January 2017 to August 2018.
+- The last order is from 17 October 2018, but September has only 16 orders and October 4, almost all cancelled. That is why the time series go from January 2017 to August 2018.
 - I do not know which carrier handled each order: Olist does not publish it. That is why I talk about "the transport stage" and not a company.
 - Repeat purchases are so rare that this data cannot tell whether delays affect them. More years of orders, or data on why customers do not return, would measure it better.
 
