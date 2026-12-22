@@ -30,18 +30,6 @@ Over the whole period, only 2.2% of customers bought on more than one day. At fi
 - Warn the customer as soon as an order is going to be late, because the score drops from day one.
 - Look for ways to group shipments under R$50.
 
-## How to explain it in 2 minutes
-
-> I wanted to practice SQL with real logistics data, so I took the almost 100 thousand public orders from Olist, an online marketplace in Brazil, and asked three questions: where deliveries get delayed, how much shipping weighs, and which sellers deliver on time.
->
-> The first thing I saw is that the store promises almost double the time it actually takes: it promises 24 days and delivers in twelve and a half. Still, one in fifteen orders arrives late, and Rio de Janeiro takes almost a quarter of those delays.
->
-> What surprised me most is that the problem is not the sellers. In almost eight out of ten late orders, the seller shipped on time and the time was lost with the carrier. And large and small sellers are late in almost the same proportion.
->
-> Then I crossed deliveries with reviews. One day late already lowers the score, and after a week it hits the floor: from 4.3 it goes to 1.7 and stays there. Almost all those customers rate before the package arrives: they rate the wait. I also thought customers whose first order arrived late come back less, but once I gave everyone the same time to return, the difference was no longer strong enough to claim. I would rather say that than tell something the data does not support.
->
-> Everything is in numbered SQL queries, with automated tests that check every number in the README comes from the data. The Power BI dashboard has four pages: logistics, sellers, customers and reviews.
-
 ## The dashboard
 
 | Page | What it answers |

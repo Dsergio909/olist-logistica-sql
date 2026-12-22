@@ -30,18 +30,6 @@ En todo el período, solo el 2,2 % de los clientes compró en más de un día. A
 - Avisarle al cliente apenas se sepa que un pedido va a llegar tarde, porque la nota cae desde el primer día.
 - Buscar cómo agrupar los envíos de menos de R$50.
 
-## Cómo explicarlo en 2 minutos
-
-> Quería practicar SQL con datos reales de logística, así que tomé los casi 100 mil pedidos públicos de Olist, una tienda en línea de Brasil, y me hice tres preguntas: dónde se demoran las entregas, cuánto pesa el flete y qué vendedores cumplen.
->
-> Lo primero que vi es que la tienda promete casi el doble de lo que se demora: promete 24 días y entrega en 12 y medio. Aun así, uno de cada quince pedidos llega tarde, y Rio de Janeiro se lleva casi la cuarta parte de esos retrasos.
->
-> Lo que más me sorprendió es que el problema no está en los vendedores. En casi ocho de cada diez pedidos tarde, el vendedor despachó a tiempo y la demora estuvo en la transportadora. Y los vendedores grandes y los chicos llegan tarde casi en la misma proporción.
->
-> Después crucé las entregas con las reseñas. Un día de retraso ya baja la nota, y a la semana toca el piso: de 4,3 pasa a 1,7 y de ahí no baja más. Casi todos esos clientes califican antes de recibir el paquete: califican la espera. También creí que quien recibe tarde su primer pedido vuelve menos, pero cuando les di a todos el mismo tiempo para volver, la diferencia ya no alcanzaba para afirmarlo. Preferí decirlo así antes que contar algo que los datos no sostienen.
->
-> Todo está en consultas SQL numeradas, con pruebas automáticas que revisan que cada cifra del README salga de los datos. El tablero de Power BI tiene cuatro páginas: logística, vendedores, clientes y reseñas.
-
 ## El tablero
 
 | Página | Qué responde |
