@@ -15,7 +15,7 @@ import math
 import statistics
 import sys
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -59,7 +59,8 @@ def main() -> int:
         clave = (r["review_answer_timestamp"], r["review_creation_date"])
         actual = mejor.get(r["order_id"])
         if actual is None or clave > actual[0] or (clave == actual[0] and r["review_id"] < actual[2]):
-            mejor[r["order_id"]] = (clave, int(r["review_score"]), r["review_id"], fecha(r["review_answer_timestamp"]))
+            mejor[r["order_id"]] = (clave, int(r["review_score"]), r["review_id"], fecha(r["review_answer_timestamp"]),
+                                    fecha(r["review_creation_date"]))
     nota = {k: v[1] for k, v in mejor.items()}
 
     # Ítems por pedido y por pedido-vendedor
@@ -80,11 +81,22 @@ def main() -> int:
             tarde_un_vendedor += 1
             tarde_despacho_ok += p["transportadora"].date() <= fecha(lim).date()
 
-    # 15. Pendiente de la nota entre 1 y 6 días tarde (mínimos cuadrados)
-    pares = [(p["retraso"], nota[k]) for k, p in pedidos.items() if p["entregado"] and k in nota and 1 <= p["retraso"] <= 6]
-    xm = statistics.fmean(x for x, _ in pares)
-    ym = statistics.fmean(y for _, y in pares)
-    pendiente = sum((x - xm) * (y - ym) for x, y in pares) / sum((x - xm) ** 2 for x, _ in pares)
+    # 15, 42 y 43. Pendiente de la nota entre 1 y 6 días tarde (mínimos cuadrados): todos juntos,
+    # y aparte quienes respondieron la encuesta antes de recibir y quienes respondieron después
+    def pendiente_nota(pares: list[tuple[int, int]]) -> float:
+        xm = statistics.fmean(x for x, _ in pares)
+        ym = statistics.fmean(y for _, y in pares)
+        return sum((x - xm) * (y - ym) for x, y in pares) / sum((x - xm) ** 2 for x, _ in pares)
+
+    semana = [(p["retraso"], nota[k], mejor[k][3] < p["entrega"]) for k, p in pedidos.items()
+              if p["entregado"] and k in nota and 1 <= p["retraso"] <= 6]
+    pendiente = pendiente_nota([(x, y) for x, y, _ in semana])
+    pendiente_antes = pendiente_nota([(x, y) for x, y, antes in semana if antes])
+    pendiente_despues = pendiente_nota([(x, y) for x, y, antes in semana if not antes])
+
+    # 44-45. Cuántos respondieron antes de recibir, según los días de retraso
+    def pct_antes(dias: int) -> float:
+        return round(100 * statistics.fmean(antes for x, _, antes in semana if x == dias), 1)
 
     # 18-20. Flete en pedidos de menos de R$50
     con_items = [k for k in precio if pedidos[k]["entregado"]]           # solo entregados
@@ -171,6 +183,16 @@ def main() -> int:
                and estado_vendedor[vid] == origen and pedidos[pid]["estado"] == destino]
         return len(sel), round(100 * sum(x["retraso"] > 0 for x in sel) / len(sel), 1)
 
+    # 36-40. El pico: compras de noviembre de 2017 a marzo de 2018 contra el resto
+    def en_pico(p: dict) -> bool:
+        return date(2017, 11, 1) <= p["compra"].date() <= date(2018, 3, 31)
+
+    sp_rj = [pedidos[pid] for (pid, vid) in limite
+             if pedidos[pid]["entregado"] and len(vendedores_pedido[pid]) == 1
+             and estado_vendedor[vid] == "SP" and pedidos[pid]["estado"] == "RJ"]
+    sp_rj_pico = [p["retraso"] > 0 for p in sp_rj if en_pico(p)]
+    sp_rj_resto = [p["retraso"] > 0 for p in sp_rj if not en_pico(p)]
+
     rj = sum(p["estado"] == "RJ" for p in entregados)
     rj_tarde = sum(p["estado"] == "RJ" for p in tarde)
     calculado = {
@@ -211,6 +233,19 @@ def main() -> int:
         "ruta_sp_rj_pct_tarde": ruta("SP", "RJ")[1],
         "ruta_sp_rj_pedidos": ruta("SP", "RJ")[0],
         "ruta_sp_sp_pct_tarde": ruta("SP", "SP")[1],
+        "ruta_sp_rj_pct_tarde_pico": round(100 * statistics.fmean(sp_rj_pico), 1),
+        "ruta_sp_rj_pct_tarde_resto": round(100 * statistics.fmean(sp_rj_resto), 1),
+        "ruta_sp_rj_pct_retrasos_pico": round(100 * sum(sp_rj_pico) / (sum(sp_rj_pico) + sum(sp_rj_resto)), 1),
+        "pico_pct_pedidos": round(100 * statistics.fmean(en_pico(p) for p in entregados), 1),
+        "pico_pct_retrasos": round(100 * statistics.fmean(en_pico(p) for p in tarde), 1),
+        "pct_retrasos_vendedor_tarde": round(100 * (tarde_un_vendedor - tarde_despacho_ok) / tarde_un_vendedor, 1),
+        "puntos_por_dia_respondio_antes": round(-pendiente_antes, 2),
+        "puntos_por_dia_respondio_despues": round(-pendiente_despues, 2),
+        "pct_respondio_antes_dia_1": pct_antes(1),
+        "pct_respondio_antes_dia_6": pct_antes(6),
+        "pct_tarde_encuesta_antes": round(100 * statistics.fmean(
+            mejor[k][4].date() < p["entrega"].date() for k, p in pedidos.items()
+            if p["entregado"] and k in mejor and p["retraso"] > 0), 1),
         "pct_tarde_contando_mismo_dia": round(100 * sum(p["entrega"] > p["promesa"] for p in entregados) / len(entregados), 1),
     }
 
@@ -221,7 +256,11 @@ def main() -> int:
         ok = abs(valor - sql[clave]) < 1e-9
         errores += not ok
         print(f"{'OK ' if ok else 'MAL'} {clave:34} Python {valor:>12}   SQL {sql[clave]:>12}")
-    print(f"\n{len(calculado) - errores} de {len(calculado)} cifras coinciden.")
+    sin_revisar = sorted(set(sql) - set(calculado))
+    if sin_revisar:
+        print(f"MAL faltan por recalcular: {', '.join(sin_revisar)}")
+        errores += len(sin_revisar)
+    print(f"\n{sum(abs(v - sql[k]) < 1e-9 for k, v in calculado.items())} de {len(sql)} cifras coinciden.")
     return 1 if errores else 0
 
 

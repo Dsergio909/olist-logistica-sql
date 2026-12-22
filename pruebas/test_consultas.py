@@ -38,6 +38,21 @@ def test_la_nota_baja_con_el_retraso(uno):
     assert a_tiempo > poco > mucho
 
 
+def test_la_nota_casi_no_cambia_por_dia_dentro_de_cada_grupo(con, uno):
+    """La caída por día es sobre todo mezcla: cambia cuántos responden antes de recibir, no la nota de cada grupo."""
+    juntos, antes, despues = con.execute("""
+        select puntos_por_dia, puntos_por_dia_si_respondio_antes, puntos_por_dia_si_respondio_despues
+        from r_pendiente_nota where tramo like '2.%'""").fetchone()
+    assert juntos < -0.3
+    assert -0.1 < antes < 0 and -0.1 < despues < 0
+    # La tabla por día cubre el tramo completo, y cada día hay más gente que responde sin haber recibido.
+    assert uno("select sum(pedidos) from r_nota_segun_respuesta") == \
+        uno("select pedidos from r_pendiente_nota where tramo like '2.%'")
+    pct = [p for (p,) in con.execute(
+        "select pct_respondio_antes_de_recibir from r_nota_segun_respuesta order by dias_retraso").fetchall()]
+    assert len(pct) == 6 and pct == sorted(pct)
+
+
 def test_vendedores_y_concentracion(uno):
     assert uno("select min(pedidos_entregados) from r_vendedores") >= 30
     assert uno("select count(distinct cuartil_retraso) from r_vendedores") == 4
@@ -93,6 +108,20 @@ def test_recompra_misma_ventana_para_todos(con, uno):
 def test_mes_a_mes(uno):
     assert uno("select count(*) from r_mes_a_mes") == 20
     assert uno("select count(*) from r_mes_a_mes where cambio_pedidos is null") == 1
+
+
+def test_sp_rj_es_un_pico_y_no_todo_el_año(con, uno):
+    # Las dos partes suman la ruta completa de r_rutas y todos los pedidos entregados.
+    assert uno("select sum(pedidos) from r_pico_retrasos where ruta = 'SP -> RJ'") == \
+        uno("select pedidos from r_rutas where ruta = 'SP -> RJ'")
+    assert con.execute("select sum(pedidos), sum(pedidos_tarde) from r_pico_retrasos where ruta = 'Todo Olist'").fetchone() == \
+        con.execute("select count(*), count(*) filter (where dias_retraso > 0) from pedidos where entregado").fetchone()
+    # El mes a mes cuenta los mismos pedidos del pico.
+    assert uno("select sum(pedidos) from r_ruta_sp_rj where mes between '2017-11-01' and '2018-03-01'") == \
+        uno("select pedidos from r_pico_retrasos where ruta = 'SP -> RJ' and periodo like 'Pico%'")
+    # Los 5 meses del pico son los 5 peores de la ruta: por eso el corte va ahí.
+    peores = {str(m) for (m,) in con.execute("select mes from r_ruta_sp_rj order by pct_tarde desc limit 5").fetchall()}
+    assert peores == {"2017-11-01", "2017-12-01", "2018-01-01", "2018-02-01", "2018-03-01"}
 
 
 @pytest.mark.parametrize("clave", ["pct_tarde", "flete_pct_total", "nota_a_tiempo"])

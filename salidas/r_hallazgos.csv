@@ -13,7 +13,7 @@ orden,clave,valor,decimales,descripcion
 12,rj_pct_entregas,12.8,1,% de las entregas que van a Rio de Janeiro
 13,rj_pct_retrasos,22.9,1,% de los retrasos que van a Rio de Janeiro
 14,nota_a_tiempo,4.29,2,Nota promedio si llega a tiempo
-15,puntos_por_dia_1_a_6,0.38,2,Puntos de nota que se pierden por cada día tarde (1 a 6 días)
+15,puntos_por_dia_1_a_6,0.38,2,"Puntos que baja la nota promedio por día (1 a 6 días tarde), mezclando a quien respondió antes de recibir y a quien respondió después"
 16,nota_7_dias_o_mas,1.73,2,Nota promedio con 7 o más días de retraso
 17,flete_pct_total,16.6,1,"Flete como % del precio, todos los pedidos"
 18,pct_pedidos_menos_50,29.8,1,% de pedidos de menos de R$50
@@ -34,3 +34,14 @@ orden,clave,valor,decimales,descripcion
 33,ruta_sp_rj_pct_tarde,14.3,1,% tarde en la ruta São Paulo -> Rio de Janeiro (pedidos de un vendedor)
 34,ruta_sp_rj_pedidos,8048.0,0,"Pedidos de SP -> RJ, la segunda ruta con más pedidos"
 35,ruta_sp_sp_pct_tarde,4.7,1,"% tarde en la ruta São Paulo -> São Paulo, la de más pedidos"
+36,ruta_sp_rj_pct_tarde_pico,31.5,1,"% tarde en SP -> RJ, compras de nov-2017 a mar-2018"
+37,ruta_sp_rj_pct_tarde_resto,4.6,1,"% tarde en SP -> RJ, compras de los demás meses"
+38,ruta_sp_rj_pct_retrasos_pico,79.5,1,% de los retrasos de SP -> RJ que son compras de nov-2017 a mar-2018
+39,pico_pct_pedidos,34.7,1,% de las entregas de todo Olist que son compras de nov-2017 a mar-2018
+40,pico_pct_retrasos,60.8,1,% de los retrasos de todo Olist que son compras de nov-2017 a mar-2018
+41,pct_retrasos_vendedor_tarde,22.4,1,% de los pedidos tarde en que el vendedor despachó tarde
+42,puntos_por_dia_respondio_antes,0.06,2,Puntos que baja la nota por día (1 a 6 días tarde) entre quienes respondieron antes de recibir
+43,puntos_por_dia_respondio_despues,0.04,2,Puntos que baja la nota por día (1 a 6 días tarde) entre quienes respondieron después de recibir
+44,pct_respondio_antes_dia_1,2.6,1,"% que respondió la encuesta antes de recibir, con 1 día de retraso"
+45,pct_respondio_antes_dia_6,85.3,1,"% que respondió la encuesta antes de recibir, con 6 días de retraso"
+46,pct_tarde_encuesta_antes,74.5,1,% de los pedidos tarde (con reseña) en que Olist mandó la encuesta antes de que llegara el paquete

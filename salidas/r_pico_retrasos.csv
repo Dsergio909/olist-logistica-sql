@@ -1,0 +1,7 @@
+ruta,periodo,pedidos,pedidos_tarde,pct_tarde,pct_de_los_pedidos,pct_de_los_retrasos
+SP -> RJ,Pico: nov-2017 a mar-2018,2895,912,31.5,36.0,79.5
+SP -> RJ,Resto de los meses,5153,235,4.6,64.0,20.5
+SP -> SP,Pico: nov-2017 a mar-2018,10321,629,6.1,34.0,44.1
+SP -> SP,Resto de los meses,19992,796,4.0,66.0,55.9
+Todo Olist,Pico: nov-2017 a mar-2018,33428,3972,11.9,34.7,60.8
+Todo Olist,Resto de los meses,63042,2562,4.1,65.3,39.2

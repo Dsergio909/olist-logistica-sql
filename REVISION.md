@@ -240,3 +240,17 @@ La nube clonó el repo como un desconocido: 58 pruebas en verde, Actions en verd
 | 6 | (Opcional) Se tapan las burbujas de PE, PB, AL y SE | Burbujas un poco más chicas: el noreste se separa mejor y las diferencias de tamaño se siguen viendo |
 
 También confirmé desde el PC la descarga de Kaggle, que la nube no pudo probar porque su red lo bloquea: forzada sin caché, bajó en 2,8 segundos y llegaron los 9 archivos con sus filas exactas.
+
+## Revisión del 22 de diciembre: tres conclusiones que decían de más
+
+Las cifras estaban bien, pero tres frases del README iban más lejos que los datos.
+
+| # | Qué decía | Qué muestran los datos | Arreglo |
+|---|---|---|---|
+| 1 | «Revisar la ruta São Paulo → Rio de Janeiro», como si fallara siempre (14,3 % tarde) | 912 de sus 1.147 retrasos (79,5 %) son compras de noviembre de 2017 a marzo de 2018: ahí llegó tarde el 31,5 %, y en los demás meses el 4,6 % | `r_pico_retrasos` y `r_ruta_sp_rj` en `sql/09`. El README cuenta el pico y la recomendación es prepararse para él |
+| 2 | «Cada día cuesta 0,38 puntos» | Mezcla a quien respondió antes de recibir con quien respondió después. Dentro de cada grupo la nota baja 0,06 y 0,04 por día. Lo que cambia es cuántos responden sin haber recibido: de 2,6 % a 85,3 % | Dos columnas nuevas en `r_pendiente_nota` y la tabla `r_nota_segun_respuesta` (`sql/05`). Recomendación nueva: mandar la encuesta después de la entrega |
+| 3 | «Casi nunca es culpa del vendedor» | Despachó tarde en el 22,4 % de los retrasos | El título dice «en casi 8 de cada 10 pedidos tarde, el vendedor había despachado a tiempo» |
+
+- 11 cifras nuevas en `r_hallazgos`. La auditoría en Python puro da 46 de 46 iguales al SQL. Esta vez leyó los Parquet de `datos/` pasados a CSV, no una descarga nueva de Kaggle.
+- 2 pruebas nuevas: 60 en total.
+- El tablero no se tocó: sus cifras siguen iguales al SQL (88 de 88). La página de reseñas todavía se llama «¿Cuánto cuesta cada día de retraso en la nota?», y en el mapa las etiquetas de Alagoas y Sergipe quedan cruzadas.

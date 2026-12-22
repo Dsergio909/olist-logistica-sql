@@ -4,7 +4,7 @@
 
 I analyzed 99,441 real orders from Olist, a Brazilian online marketplace, to answer three logistics questions: where deliveries get delayed, how much shipping weighs on the price, and which sellers deliver on time. I used SQL (DuckDB) and a 4-page Power BI dashboard.
 
-> **In 30 seconds:** 6.8% of deliveries arrive late, but in 77.6% of those cases the seller shipped on time: the problem is transport. And being late is expensive: the review score drops from 4.29 to 1.73 within a week of delay. And almost nobody buys again: 2.2%.
+> **In 30 seconds:** 6.8% of deliveries arrive late, but in 77.6% of those cases the seller shipped on time: the problem is transport. And it is not even: 60.8% of the delays are purchases made from November 2017 to March 2018. With a week of delay the review score drops from 4.29 to 1.73, and almost all of those customers answer the survey while still waiting for the package. Also, almost nobody buys again: 2.2%.
 
 ![Logistics page of the dashboard](capturas/01_logistica.png)
 
@@ -13,11 +13,15 @@ I analyzed 99,441 real orders from Olist, a Brazilian online marketplace, to ans
 **1. The store promises with a big buffer, and it still misses.**
 On average it promises 24.4 days and delivers in 12.5. Even so, 6,534 of the 96,470 delivered orders arrived late: 6.8%. Rio de Janeiro gets 12.8% of the deliveries but 22.9% of the delays.
 
-**2. When an order is late, it is rarely the seller's fault.**
-In 77.6% of the late orders, the seller handed the package to the carrier on time (counting single-seller orders, which are almost all of them). The time is lost in transport: 27.9 days for late orders against 8.0 for on-time ones. And it does not depend on seller size: small or large, sellers arrive late between 6.4% and 7.3% of the time. There are bad sellers. The worst 10% by late rate, among those with 30+ orders, are late 16.9% of the time. But they account for only 12.7% of all delays. Fixing those sellers does not fix the problem.
+But that does not happen all year. Purchases from November 2017 to March 2018 are 34.7% of the deliveries and 60.8% of the delays. It shows the most on the São Paulo → Rio de Janeiro route: in those five months 31.5% of the orders arrived late, and in the other months 4.6%. That is where 79.5% of the route's delays are. The data does not say what caused it. I also don't know if it repeats every year: it did not happen in January, February and March 2017.
 
-**3. The review score drops in the first week, and after that it no longer matters how late.**
-On time, the average score is 4.29 out of 5. Between 1 and 6 days late, each day costs 0.38 points. From day 7 on it stops falling and stays at 1.73. And I found out why: 96.2% of those customers answered the survey before the package arrived. They rate the wait, not the product. It shows in the first week: with 1 to 6 days of delay, those who answer before receiving give 1.65, and those who wait to receive it give 3.73. During the first week every day counts; after that, the score is already set.
+**2. In almost 8 out of 10 late orders, the seller had shipped on time.**
+In 77.6% of the late orders, the seller handed the package to the carrier on time (counting single-seller orders, which are almost all of them). In the other 22.4% the seller did ship late. The time is lost in transport: 27.9 days for late orders against 8.0 for on-time ones. And it does not depend on seller size: small or large, sellers arrive late between 6.4% and 7.3% of the time. There are bad sellers. The worst 10% by late rate, among those with 30+ orders, are late 16.9% of the time. But they account for only 12.7% of all delays. Fixing only those sellers does not fix the problem.
+
+**3. The review score drops when the survey reaches someone who is still waiting for the package.**
+On time, the average score is 4.29 out of 5. With 7 or more days of delay it is 1.73, and 96.2% of those customers answered the survey before the package arrived. They rate the wait, not the product. With 1 to 6 days of delay you can see the difference: those who answer before receiving give 1.65, and those who answer after give 3.73.
+
+At first I got that each day of delay cost 0.38 points. But I noticed that this mixes the two groups. Within each one the score barely changes: it drops 0.06 per day among those still waiting and 0.04 among those who already received it. What changes is how many answer without having received it: 2.6% with one day of delay and 85.3% with six. And it happens because Olist does not wait: in 74.5% of the late orders it sent the survey before the package arrived. What I can't know is what score that same person would have given after receiving it.
 
 **4. On cheap orders, shipping is almost half the price.**
 Across Olist, shipping is 16.6% of the product price. But on orders under R$50, which are 29.8% of all orders, shipping is 48.4%. In 10.1% of those orders shipping costs more than what was bought. (Delivered orders only.)
@@ -26,8 +30,9 @@ Across Olist, shipping is 16.6% of the product price. But on orders under R$50, 
 Over the whole period, only 2.2% of customers bought on more than one day. At first I found that customers whose first order arrived late come back much less. But then I noticed they bought closer to the end of the data, and had less time to return. So I measured everyone the same way: 180 days from when they received their first order. Anything bought before receiving it does not count, because it cannot be a reaction to the delay. Measured like that, 1.85% came back if it arrived on time and 1.37% if it was late. The z-test gives 1.82, below 1.96: there is a signal, but not enough to claim it at 95%, because few customers had a late delivery. What does matter is something else. 22.7% of customers bought once, a high-value order (top 40% by spend), more than 6 months ago. They never returned, and that group left 41.1% of the money.
 
 **What I would test with this:**
-- Review the São Paulo → Rio de Janeiro route with the carrier before looking at sellers. It is the second route by orders (8,048) and arrives late 14.3% of the time, against 4.7% for São Paulo → São Paulo.
-- Warn the customer as soon as an order is going to be late, because the score drops from day one.
+- Get ready for the peak on the São Paulo → Rio de Janeiro route. It is the second route by orders (8,048) and overall it arrives late 14.3% of the time, against 4.7% for São Paulo → São Paulo. But outside the peak it is fine, so there is no need to change it all year. Before November, agree on more capacity with the carrier. And check the route's late rate every week: if it spikes, promise a longer date.
+- Warn the customer as soon as an order is going to be late, with the new date. Those who rate while waiting give the lowest scores.
+- Send the survey after the delivery. That does not fix the delay, but then the score measures the whole purchase and not the wait.
 - Look for ways to group shipments under R$50.
 
 ## The dashboard
@@ -37,7 +42,7 @@ Over the whole period, only 2.2% of customers bought on more than one day. At fi
 | Logística (Logistics) | Where and when orders arrive late, and which stage takes the time |
 | Vendedores (Sellers) | Whether the seller shipped on time, who piles up delays and on which routes |
 | Clientes (Customers) | RFM segments, repeat purchases and shipping by order value |
-| Reseñas (Reviews) | How much the score drops with each day of delay |
+| Reseñas (Reviews) | What score customers give by days of delay |
 
 The dashboard labels are in Spanish. Screenshots: [sellers](capturas/02_vendedores.png), [customers](capturas/03_clientes.png), [reviews](capturas/04_resenas.png). Full dashboard as PDF: [tablero.pdf](tablero.pdf). DAX measures: [dax/medidas.md](dax/medidas.md).
 
@@ -66,11 +71,11 @@ flowchart LR
 | Does it arrive when promised? In which states does it fail? | `sql/02_entrega_por_estado.sql` |
 | Which sellers deliver? Are delays concentrated? | `sql/03_entrega_por_vendedor.sql` |
 | How much does shipping weigh against price? | `sql/04_flete.sql` |
-| How much does the score drop per day of delay? | `sql/05_demora_vs_resena.sql` |
+| What happens to the score when the order is late? | `sql/05_demora_vs_resena.sql` |
 | Do customers come back? Does the first delivery matter? | `sql/06_cohortes_recompra.sql` |
 | Who buys often and how much (RFM)? | `sql/07_rfm.sql` |
 | Which stage takes the time? Which routes fail? | `sql/08_rutas_y_etapas.sql` |
-| When did delays spike? | `sql/09_mes_a_mes.sql` |
+| When did delays spike? Does São Paulo → Rio fail all year? | `sql/09_mes_a_mes.sql` |
 
 ## What is in the repo
 
@@ -114,8 +119,8 @@ The dataset is public and downloads without an account. If Kaggle ever asks for 
 
 ## How I checked the numbers
 
-- **58 pytest tests**, run automatically on GitHub Actions: Kaggle totals, queries that reconcile with each other, `salidas/` matching what the SQL produces, privacy, and the README quoting exactly the numbers in `salidas/r_hallazgos.csv` (if I edit a number by hand, the test fails).
-- **A second route:** `scripts/auditoria_independiente.py` recomputes all 35 README numbers with plain Python from the Kaggle CSVs, without DuckDB. They match.
+- **60 pytest tests**, run automatically on GitHub Actions: Kaggle totals, queries that reconcile with each other, `salidas/` matching what the SQL produces, privacy, and the README quoting exactly the numbers in `salidas/r_hallazgos.csv` (if I edit a number by hand, the test fails).
+- **A second route:** `scripts/auditoria_independiente.py` recomputes all 46 README numbers with plain Python from the Kaggle CSVs, without DuckDB. They match.
 - **Dashboard vs SQL:** `scripts/comparar_tablero.py` reads the Power BI PDF and compares 88 numbers with `salidas/`. They match.
 - Everything I reviewed and fixed is in [REVISION.md](REVISION.md) (in Spanish).
 
@@ -124,7 +129,7 @@ To run both checks yourself (they need two more packages and the Kaggle CSVs):
 ```bash
 pip install -r requirements-comprobar.txt   # kagglehub and pypdfium2
 python scripts/descargar_datos.py           # downloads the CSVs to datos_crudos/ (the audit reads them)
-python scripts/auditoria_independiente.py   # 35 numbers: plain Python vs SQL
+python scripts/auditoria_independiente.py   # 46 numbers: plain Python vs SQL
 python scripts/comparar_tablero.py          # 88 numbers: the dashboard PDF vs SQL
 ```
 

@@ -4,7 +4,7 @@
 
 Analicé 99.441 pedidos reales de Olist, una tienda en línea de Brasil, para responder tres preguntas de logística: dónde se demoran las entregas, cuánto pesa el flete y qué vendedores cumplen. Lo hice con SQL (DuckDB) y un tablero de Power BI de 4 páginas.
 
-> **En 30 segundos:** el 6,8 % de las entregas llega tarde, pero en el 77,6 % de esos casos el vendedor despachó a tiempo: el problema está en el transporte. Y llegar tarde sale caro: la nota baja de 4,29 a 1,73 en una semana de retraso. Además, casi nadie vuelve a comprar: solo el 2,2 %.
+> **En 30 segundos:** el 6,8 % de las entregas llega tarde, pero en el 77,6 % de esos casos el vendedor despachó a tiempo: el problema está en el transporte. Y no es parejo: el 60,8 % de los retrasos son compras de noviembre de 2017 a marzo de 2018. Con una semana de retraso la nota baja de 4,29 a 1,73, y casi todos esos clientes responden la encuesta cuando todavía esperan el paquete. Además, casi nadie vuelve a comprar: solo el 2,2 %.
 
 ![Página de logística del tablero](capturas/01_logistica.png)
 
@@ -13,11 +13,15 @@ Analicé 99.441 pedidos reales de Olist, una tienda en línea de Brasil, para re
 **1. La tienda promete con mucho colchón, y aun así falla.**
 En promedio promete 24,4 días y entrega en 12,5. Aun así, 6.534 de los 96.470 pedidos entregados llegaron tarde: el 6,8 %. Rio de Janeiro recibe el 12,8 % de las entregas, pero se lleva el 22,9 % de los retrasos.
 
-**2. Cuando llega tarde, casi nunca es culpa del vendedor.**
-En el 77,6 % de los pedidos que llegaron tarde, el vendedor sí entregó a tiempo a la transportadora (cuento los pedidos de un solo vendedor, que son casi todos). El tiempo se pierde en el transporte: 27,9 días en los pedidos tarde contra 8,0 en los que llegan bien. Y no depende del tamaño del vendedor: chicos o grandes, llegan tarde entre el 6,4 % y el 7,3 % de las veces. Sí hay vendedores malos. El 10 % con peor tasa, entre los que tienen 30 pedidos o más, llega tarde el 16,9 % de las veces. Pero solo se lleva el 12,7 % de los retrasos. Arreglar a esos vendedores no resuelve el problema.
+Pero eso no pasa todo el año. Las compras de noviembre de 2017 a marzo de 2018 son el 34,7 % de las entregas y el 60,8 % de los retrasos. Donde más se nota es en la ruta São Paulo → Rio de Janeiro: en esos cinco meses llegó tarde el 31,5 % de los pedidos, y en los demás el 4,6 %. El 79,5 % de los retrasos de esa ruta está ahí. Los datos no dicen qué lo causó. Tampoco sé si se repite cada año: en enero, febrero y marzo de 2017 no pasó.
 
-**3. La nota se cae en la primera semana y después ya no importa cuánto más se demore.**
-Si llega a tiempo, la nota promedio es 4,29 de 5. Entre 1 y 6 días tarde, cada día cuesta 0,38 puntos. Desde el día 7 ya no baja más: se queda en 1,73. Y me di cuenta de por qué: el 96,2 % de esos clientes respondió la encuesta antes de que le llegara el paquete. Califican la espera, no el producto. Se nota en la primera semana: con 1 a 6 días de retraso, quien responde antes de recibir pone 1,65, y quien espera a recibirlo pone 3,73. Durante la primera semana cada día cuenta; después, la nota ya está puesta.
+**2. En casi 8 de cada 10 pedidos tarde, el vendedor había despachado a tiempo.**
+En el 77,6 % de los pedidos que llegaron tarde, el vendedor sí entregó a tiempo a la transportadora (cuento los pedidos de un solo vendedor, que son casi todos). En el otro 22,4 % el vendedor sí despachó tarde. El tiempo se pierde en el transporte: 27,9 días en los pedidos tarde contra 8,0 en los que llegan bien. Y no depende del tamaño del vendedor: chicos o grandes, llegan tarde entre el 6,4 % y el 7,3 % de las veces. Sí hay vendedores malos. El 10 % con peor tasa, entre los que tienen 30 pedidos o más, llega tarde el 16,9 % de las veces. Pero solo se lleva el 12,7 % de los retrasos. Arreglar solo a esos vendedores no resuelve el problema.
+
+**3. La nota se cae cuando la encuesta le llega a alguien que todavía espera su paquete.**
+Si llega a tiempo, la nota promedio es 4,29 de 5. Con 7 o más días de retraso es 1,73, y el 96,2 % de esos clientes respondió la encuesta antes de que le llegara el paquete. Califican la espera, no el producto. Con 1 a 6 días de retraso se ve la diferencia: quien responde antes de recibir pone 1,65, y quien responde después pone 3,73.
+
+Al principio me salía que cada día de retraso costaba 0,38 puntos. Pero me di cuenta de que eso mezcla a los dos grupos. Dentro de cada uno la nota casi no cambia: baja 0,06 por día entre los que esperan y 0,04 entre los que ya recibieron. Lo que cambia es cuántos responden sin haber recibido: el 2,6 % con un día de retraso y el 85,3 % con seis. Y pasa porque Olist no espera: en el 74,5 % de los pedidos tarde mandó la encuesta antes de que llegara el paquete. Lo que no puedo saber es qué nota habría puesto esa misma persona después de recibirlo.
 
 **4. En los pedidos baratos, el flete es casi la mitad del precio.**
 En todo Olist el flete es el 16,6 % del precio de los productos. Pero en los pedidos de menos de R$50, que son el 29,8 % del total, el flete es el 48,4 %. En el 10,1 % de esos pedidos el envío cuesta más que los productos. (Cuento solo pedidos entregados.)
@@ -26,8 +30,9 @@ En todo Olist el flete es el 16,6 % del precio de los productos. Pero en los ped
 En todo el período, solo el 2,2 % de los clientes compró en más de un día. Al principio me salía que quien recibe tarde su primer pedido vuelve mucho menos. Pero me di cuenta de que esos clientes compraron más cerca del final de los datos, y tuvieron menos tiempo para volver. Así que medí a todos igual: 180 días desde que recibieron su primer pedido. Lo que compraron antes de recibirlo no cuenta, porque no puede ser una reacción al retraso. Así volvió el 1,85 % si llegó a tiempo y el 1,37 % si llegó tarde. La prueba z da 1,82, por debajo de 1,96: hay una señal, pero no alcanza para afirmarlo al 95 %, porque son pocos clientes con entrega tarde. Lo que sí pesa es otra cosa. El 22,7 % de los clientes compró una sola vez, por un valor alto (del 40 % que más gasta), hace más de 6 meses. No volvió, y ese grupo dejó el 41,1 % del dinero.
 
 **Lo que yo probaría con esto:**
-- Revisar con la transportadora la ruta São Paulo → Rio de Janeiro antes de revisar a los vendedores. Es la segunda con más pedidos (8.048) y llega tarde el 14,3 % de las veces, contra el 4,7 % de São Paulo → São Paulo.
-- Avisarle al cliente apenas se sepa que un pedido va a llegar tarde, porque la nota cae desde el primer día.
+- Prepararse para el pico de la ruta São Paulo → Rio de Janeiro. Es la segunda con más pedidos (8.048) y en total llega tarde el 14,3 % de las veces, contra el 4,7 % de São Paulo → São Paulo. Pero fuera del pico está bien, así que no hay que cambiarla todo el año. Antes de noviembre, acordar más capacidad con la transportadora. Y mirar cada semana el % tarde de la ruta: si se dispara, prometer una fecha más larga.
+- Avisarle al cliente apenas se sepa que un pedido va a llegar tarde, con la fecha nueva. Los que califican mientras esperan son los que ponen la nota más baja.
+- Mandar la encuesta después de la entrega. Eso no arregla el retraso, pero así la nota mide la compra completa y no la espera.
 - Buscar cómo agrupar los envíos de menos de R$50.
 
 ## El tablero
@@ -37,7 +42,7 @@ En todo el período, solo el 2,2 % de los clientes compró en más de un día. A
 | Logística | Dónde y cuándo llegan tarde los pedidos, y en qué etapa se va el tiempo |
 | Vendedores | Si el vendedor despachó a tiempo, quiénes acumulan retrasos y por qué rutas |
 | Clientes | Segmentos RFM, recompra y el flete según el valor del pedido |
-| Reseñas | Cuánto baja la nota con cada día de retraso |
+| Reseñas | Qué nota ponen según los días de retraso |
 
 | | |
 |---|---|
@@ -71,11 +76,11 @@ flowchart LR
 | ¿Llega cuando se prometió? ¿En qué estados falla? | `sql/02_entrega_por_estado.sql` |
 | ¿Qué vendedores cumplen? ¿Se concentran los retrasos? | `sql/03_entrega_por_vendedor.sql` |
 | ¿Cuánto pesa el flete frente al precio? | `sql/04_flete.sql` |
-| ¿Cuánto baja la nota con cada día de retraso? | `sql/05_demora_vs_resena.sql` |
+| ¿Qué pasa con la nota cuando el pedido llega tarde? | `sql/05_demora_vs_resena.sql` |
 | ¿Los clientes vuelven? ¿Influye la primera entrega? | `sql/06_cohortes_recompra.sql` |
 | ¿Quiénes compran seguido y cuánto (RFM)? | `sql/07_rfm.sql` |
 | ¿En qué etapa se va el tiempo? ¿Qué rutas fallan? | `sql/08_rutas_y_etapas.sql` |
-| ¿Cuándo se dispararon los retrasos? | `sql/09_mes_a_mes.sql` |
+| ¿Cuándo se dispararon los retrasos? ¿São Paulo → Rio falla todo el año? | `sql/09_mes_a_mes.sql` |
 
 ## Qué hay en el repo
 
@@ -119,8 +124,8 @@ El dataset es público y baja sin cuenta. Si Kaggle llegara a pedir credenciales
 
 ## Cómo comprobé las cifras
 
-- **58 pruebas con pytest**, que corren solas en GitHub Actions: totales de Kaggle, que las consultas cuadren entre sí, que `salidas/` sea lo que sale del SQL, privacidad y que el README cite exactamente las cifras de `salidas/r_hallazgos.csv` (si cambio un número a mano, la prueba falla).
-- **Por otro camino:** `scripts/auditoria_independiente.py` recalcula las 35 cifras del README con Python puro desde los CSV de Kaggle, sin DuckDB. Dan iguales.
+- **60 pruebas con pytest**, que corren solas en GitHub Actions: totales de Kaggle, que las consultas cuadren entre sí, que `salidas/` sea lo que sale del SQL, privacidad y que el README cite exactamente las cifras de `salidas/r_hallazgos.csv` (si cambio un número a mano, la prueba falla).
+- **Por otro camino:** `scripts/auditoria_independiente.py` recalcula las 46 cifras del README con Python puro desde los CSV de Kaggle, sin DuckDB. Dan iguales.
 - **El tablero contra el SQL:** `scripts/comparar_tablero.py` lee el PDF de Power BI y compara 88 cifras con `salidas/`. Dan iguales.
 - Todo lo que revisé y arreglé está en [REVISION.md](REVISION.md).
 
@@ -129,7 +134,7 @@ Para correr tú mismo las dos comprobaciones (necesitan dos paquetes más y los 
 ```bash
 pip install -r requirements-comprobar.txt   # kagglehub y pypdfium2
 python scripts/descargar_datos.py           # baja los CSV a datos_crudos/ (la auditoría los lee)
-python scripts/auditoria_independiente.py   # 35 cifras: Python puro contra el SQL
+python scripts/auditoria_independiente.py   # 46 cifras: Python puro contra el SQL
 python scripts/comparar_tablero.py          # 88 cifras: el PDF del tablero contra el SQL
 ```
 
