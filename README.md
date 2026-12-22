@@ -6,7 +6,13 @@ Analicé 99.441 pedidos reales de Olist, una tienda en línea de Brasil, para re
 
 > **En 30 segundos:** el 6,8 % de las entregas llega tarde, pero en el 77,6 % de esos casos el vendedor despachó a tiempo: el problema está en el transporte. Y no es parejo: el 60,8 % de los retrasos son compras de noviembre de 2017 a marzo de 2018. Con una semana de retraso la nota baja de 4,29 a 1,73, y casi todos esos clientes responden la encuesta cuando todavía esperan el paquete. Además, casi nadie vuelve a comprar: solo el 2,2 %.
 
+![Mapa de Brasil con el % de entregas tarde por estado, y barras con el % tarde de la ruta São Paulo → Rio de Janeiro mes por mes](capturas/00_donde_y_cuando.png)
+
+Y esta es la página de Logística del tablero:
+
 ![Página de logística del tablero](capturas/01_logistica.png)
+
+Ojo con el mapa del tablero: en el noreste, las letras AL, SE, PB y PE quedan junto a la burbuja vecina. La más grande es Alagoas (AL), como se ve en las barras. Me falta corregirlo en Power BI y exportarlo otra vez.
 
 ## Qué encontré
 
@@ -48,6 +54,8 @@ En todo el período, solo el 2,2 % de los clientes compró en más de un día. A
 |---|---|
 | ![Vendedores](capturas/02_vendedores.png) | ![Clientes](capturas/03_clientes.png) |
 | ![Reseñas](capturas/04_resenas.png) | Tablero completo en PDF: [tablero.pdf](tablero.pdf) |
+
+El título de la página de Reseñas es de la primera versión. La conclusión 3 explica por qué no hablo de un costo por día. También me falta cambiarlo en Power BI.
 
 Las medidas DAX están en [dax/medidas.md](dax/medidas.md), para leerlas sin abrir Power BI.
 
@@ -91,8 +99,8 @@ flowchart LR
 | `pruebas/` | Pruebas con pytest: totales de Kaggle, que las consultas cuadren entre sí, que el README cite las cifras exactas, que el tablero use campos y medidas que existen, y privacidad |
 | `powerbi/` | El tablero como proyecto de texto (PBIP), el `.pbix` y el generador |
 | `dax/medidas.md` | Las medidas DAX |
-| `capturas/`, `tablero.pdf` | Capturas y PDF del tablero |
-| `REVISION.md` | Las vueltas de revisión, con lo que encontré y arreglé |
+| `capturas/`, `tablero.pdf` | La gráfica de arriba (sale de `scripts/grafica_mapa.py`), y las capturas y el PDF del tablero |
+| `REVISION.md` | Qué revisé, qué encontré, qué corregí y qué falta |
 
 SQL que se usa: CTE, funciones de ventana (`RANK`, `NTILE`, `LAG`, `ROW_NUMBER`, sumas acumuladas, promedio móvil), `QUALIFY`, `FILTER`, cohortes por mes de primera compra y regresión lineal con `REGR_SLOPE`.
 
@@ -127,7 +135,7 @@ El dataset es público y baja sin cuenta. Si Kaggle llegara a pedir credenciales
 - **60 pruebas con pytest**, que corren solas en GitHub Actions: totales de Kaggle, que las consultas cuadren entre sí, que `salidas/` sea lo que sale del SQL, privacidad y que el README cite exactamente las cifras de `salidas/r_hallazgos.csv` (si cambio un número a mano, la prueba falla).
 - **Por otro camino:** `scripts/auditoria_independiente.py` recalcula las 46 cifras del README con Python puro desde los CSV de Kaggle, sin DuckDB. Dan iguales.
 - **El tablero contra el SQL:** `scripts/comparar_tablero.py` lee el PDF de Power BI y compara 88 cifras con `salidas/`. Dan iguales.
-- Todo lo que revisé y arreglé está en [REVISION.md](REVISION.md).
+- Lo que encontré, corregí y falta está en [REVISION.md](REVISION.md).
 
 Para correr tú mismo las dos comprobaciones (necesitan dos paquetes más y los CSV de Kaggle):
 

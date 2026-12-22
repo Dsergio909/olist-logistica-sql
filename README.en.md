@@ -6,7 +6,13 @@ I analyzed 99,441 real orders from Olist, a Brazilian online marketplace, to ans
 
 > **In 30 seconds:** 6.8% of deliveries arrive late, but in 77.6% of those cases the seller shipped on time: the problem is transport. And the delays are not spread evenly: 60.8% of them are purchases made from November 2017 to March 2018. With a week of delay the review score drops from 4.29 to 1.73, and almost all of those customers answer the survey while still waiting for the package. Also, almost nobody buys again: 2.2%.
 
+![Map of Brazil with the % of late deliveries by state, and bars with the % late on the São Paulo → Rio de Janeiro route month by month](capturas/00_donde_y_cuando_en.png)
+
+And this is the Logistics page of the dashboard:
+
 ![Logistics page of the dashboard](capturas/01_logistica.png)
+
+A note on the dashboard map: in the northeast, the labels AL, SE, PB and PE sit next to the neighboring bubble. The largest one is Alagoas (AL), as the bars show. I still have to fix it in Power BI and export it again.
 
 ## What I found
 
@@ -45,6 +51,8 @@ Over the whole period, only 2.2% of customers bought on more than one day. At fi
 | Reseñas (Reviews) | What score customers give by days of delay |
 
 The dashboard labels are in Spanish. Screenshots: [sellers](capturas/02_vendedores.png), [customers](capturas/03_clientes.png), [reviews](capturas/04_resenas.png). Full dashboard as PDF: [tablero.pdf](tablero.pdf). DAX measures: [dax/medidas.md](dax/medidas.md).
+
+The title of the reviews page ("How much does each day of delay cost the score?") is from the first version. Finding 3 explains why I no longer talk about a cost per day. I still have to change it in Power BI too.
 
 ## Where the data comes from
 
@@ -86,8 +94,8 @@ flowchart LR
 | `pruebas/` | pytest tests: Kaggle totals, queries that reconcile with each other, README numbers that match the data, dashboard fields and measures that exist, and privacy |
 | `powerbi/` | The dashboard as a text project (PBIP), the `.pbix` and its generator |
 | `dax/medidas.md` | The DAX measures |
-| `capturas/`, `tablero.pdf` | Screenshots and PDF of the dashboard |
-| `REVISION.md` | The review rounds, with what I found and fixed (in Spanish) |
+| `capturas/`, `tablero.pdf` | The chart at the top (made by `scripts/grafica_mapa.py`), and the screenshots and PDF of the dashboard |
+| `REVISION.md` | What I reviewed, found and fixed, and what is still missing (in Spanish) |
 
 SQL used: CTEs, window functions (`RANK`, `NTILE`, `LAG`, `ROW_NUMBER`, running totals, moving average), `QUALIFY`, `FILTER`, cohorts by first-purchase month and linear regression with `REGR_SLOPE`.
 
@@ -122,7 +130,7 @@ The dataset is public and downloads without an account. If Kaggle ever asks for 
 - **60 pytest tests**, run automatically on GitHub Actions: Kaggle totals, queries that reconcile with each other, `salidas/` matching what the SQL produces, privacy, and the README quoting exactly the numbers in `salidas/r_hallazgos.csv` (if I edit a number by hand, the test fails).
 - **A second route:** `scripts/auditoria_independiente.py` recomputes all 46 README numbers with plain Python from the Kaggle CSVs, without DuckDB. They match.
 - **Dashboard vs SQL:** `scripts/comparar_tablero.py` reads the Power BI PDF and compares 88 numbers with `salidas/`. They match.
-- Everything I reviewed and fixed is in [REVISION.md](REVISION.md) (in Spanish).
+- What I found, what I fixed and what is missing is in [REVISION.md](REVISION.md) (in Spanish).
 
 To run both checks yourself (they need two more packages and the Kaggle CSVs):
 
